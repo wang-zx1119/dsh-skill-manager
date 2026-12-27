@@ -1,0 +1,1 @@
+{"compilerOptions":{"target":"ES2023","module":"NodeNext","strict":true,"skipLibCheck":true,"types":["node"],"allowImportingTsExtensions":true,"jsx":"react","noEmit":true},"include":["*.ts","*.tsx"]}
