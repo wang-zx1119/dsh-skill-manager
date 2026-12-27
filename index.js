@@ -14,6 +14,7 @@ function parse(id) {
   const parts = id.split("/");
   if (parts.length !== 3 || parts.some((p) => !/^[a-z0-9][a-z0-9_.-]{0,99}$/i.test(p) || /\.$|^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/i.test(p))) throw Error("\u6280\u80FD\u8DEF\u5F84\u65E0\u6548");
   const [owner, repo, name2] = parts;
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(name2)) throw Error("DSH \u4E0D\u652F\u6301\u6B64\u6280\u80FD\u540D");
   return { id, name: name2, source: owner + "/" + repo, url: site + id };
 }
 async function download(url) {
