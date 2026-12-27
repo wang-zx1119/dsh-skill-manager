@@ -31,14 +31,33 @@ test('install, detect, confirm update and uninstall', async () => {
   await run('remove',id,true)
   assert.deepEqual(await run('list'),[])
 })
-test('source failure keeps local copy',async()=>{
-  const {run}=fixtureWithError()
-  await assert.rejects(run('install',id))
-  function fixtureWithError(){
-    const f=fixture()
-    f.change('')
-    return f
-  }
+test('failed update preserves local instructions',async()=>{
+ const {run,change,root}=fixture()
+ await run('install',id)
+ const path=join(root,id.split('/').pop(),'SKILL.md')
+ const before=readFileSync(path,'utf8')
+ change('')
+ await assert.rejects(run('update',id,true),/offline/)
+ assert.equal(readFileSync(path,'utf8'),before)
+})
+test('reject file links even after a successful installation',async()=>{
+ const {run,root}=fixture()
+ await run('install',id)
+ const path=join(root,id.split('/').pop(),'SKILL.md')
+ const outside=join(mkdtempSync(join(tmpdir(),'foreign-')),'copy')
+ writeFileSync(outside,readFileSync(path))
+ const {unlinkSync}=await import('node:fs')
+ unlinkSync(path)
+ const {linkSync}=await import('node:fs')
+ linkSync(outside,path)
+ await assert.rejects(run('update',id,true))
+ await assert.rejects(run('remove',id,true))
+ assert.ok(existsSync(outside))
+})
+test('empty searches and requests with unsupported source paths',async()=>{
+ const run=library('unused',async()=>JSON.stringify({skills:[{id:'domain.example/name'}]}))
+ assert.deepEqual(await run('search','   '),[])
+ assert.deepEqual(await run('search','name'),[])
 })
 test('traversal, reserved names and junctions are rejected',async()=>{
   const {root,run}=fixture()
@@ -57,3 +76,5 @@ test('never adopt manually installed skills',async()=>{
   await assert.rejects(run('install',id,true))
   assert.deepEqual(await run('list'),[])
 })
+
+

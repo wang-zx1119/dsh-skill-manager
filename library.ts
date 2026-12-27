@@ -47,7 +47,7 @@ export function library(root:string,request=download){
    if(!directory(dir)) return
    const path=join(dir,'SKILL.md')
    const stat=fs.lstatSync(path,{throwIfNoEntry:false})
-   if(!stat?.isFile() || stat.size>4000000) throw Error('目录冲突或文件异常')
+   if(!stat?.isFile() || stat.nlink!==1 || stat.size>4000000) throw Error('目录冲突或文件异常')
    const file=fs.readFileSync(path,'utf8')
    const [,header,desc,source]=file.split(/\r?\n/)
    if(header!=='name: '+name || !source?.startsWith('shelf-source: ')) throw Error('已有同名技能，拒绝接管')
@@ -114,4 +114,5 @@ export function library(root:string,request=download){
    }
  }
 }
+
 
