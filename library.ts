@@ -11,6 +11,7 @@ function parse(id:string){
  if(parts.length!==3 || parts.some(p=> !/^[a-z0-9][a-z0-9_.-]{0,99}$/i.test(p)
  || /\.$|^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/i.test(p))) throw Error('技能路径无效')
  const [owner,repo,name]=parts
+ if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(name)) throw Error('DSH 不支持此技能名')
  return {id,name,source:owner+'/'+repo,url:site+id}
 }
 async function download(url:string){
@@ -114,5 +115,6 @@ export function library(root:string,request=download){
    }
  }
 }
+
 
 

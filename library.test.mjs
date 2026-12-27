@@ -61,7 +61,7 @@ test('empty searches and requests with unsupported source paths',async()=>{
 })
 test('traversal, reserved names and junctions are rejected',async()=>{
   const {root,run}=fixture()
-  for(const key of ['../a/b','x/y/con','a/b/c:d','a/b/x\\y','x/y/..','x/y/.','x/y/z/other'])
+  for(const key of ['../a/b','x/y/con','x/y/a.b','x/y/Mixed','x/y/a_b','a/b/c:d','a/b/x\\y','x/y/..','x/y/.','x/y/z/other'])
     await assert.rejects(run('install',key,true))
   const outside=mkdtempSync(join(tmpdir(),'outside-'))
   symlinkSync(outside,join(root,'sample'),'junction')
@@ -76,5 +76,6 @@ test('never adopt manually installed skills',async()=>{
   await assert.rejects(run('install',id,true))
   assert.deepEqual(await run('list'),[])
 })
+
 
 
